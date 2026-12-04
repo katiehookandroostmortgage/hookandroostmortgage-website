@@ -957,10 +957,11 @@ input,select,textarea{font:inherit}
 <div style="max-width: 1200px; margin: 0 auto">
 <h2 style="margin: 0 0 12px; font-size: clamp(32px, 4vw, 46px); line-height: 1.1; letter-spacing: -0.015em">Kind words from my clients.</h2>
 <p style="margin: 0 0 32px; color: #3A464C; max-width: 46em">I'm building this business one family at a time. If we've worked together, a quick Google review helps the next family find me, and I read every one.</p>
-<!-- Client reviews: copy a card below into this grid for each review (exact words, client's permission), then remove the hidden attribute.
-<figure class="review-card"><div class="review-stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>"Review text here."</blockquote><figcaption>First name L. · Home purchase, Washington</figcaption></figure>
--->
-<div class="review-grid" id="review-list" hidden></div>
+<p id="review-summary" style="margin: 0 0 20px; font-weight: 600; color: #1F2A30"><span class="review-stars" aria-hidden="true">★★★★★</span> 5.0 on Google · 1 review</p>
+<div class="review-grid" id="review-list">
+<figure class="review-card"><div class="review-stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote style="margin: 0; font-size: 18px; color: #1F2A30">"Very helpful and solutions focused!"</blockquote><figcaption style="color: #5B666B; font-size: 15px">Cliff Chatfield · Google review</figcaption></figure>
+</div>
+<p class="note" style="margin: -16px 0 32px; font-size: 13px; color: #5B666B">Reviews from my Google Business Profile, shown as posted.</p>
 <div style="background: #FFFFFF; border: 1px solid #ECE6DA; border-radius: 24px; padding: 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px">
 <div style="flex: 1 1 420px; min-width: 0">
 <div class="review-stars" aria-hidden="true" style="margin: 0 0 12px">★★★★★</div>
@@ -1150,6 +1151,27 @@ input,select,textarea{font:inherit}
 (function(){var b=document.querySelector('.nav-toggle'),n=document.getElementById('site-nav');if(!b||!n)return;
 b.addEventListener('click',function(){var o=n.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');});
 n.addEventListener('click',function(e){if(e.target.tagName==='A'){n.classList.remove('open');b.setAttribute('aria-expanded','false');}});})();
+</script>
+<script>
+(function(){
+  var list=document.getElementById('review-list'), sum=document.getElementById('review-summary');
+  if(!list) return;
+  function esc(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML;}
+  function stars(n){n=Math.max(0,Math.min(5,Math.round(n||0)));return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n);}
+  function render(d){
+    if(!d||!d.reviews||!d.reviews.length) return;
+    list.innerHTML=d.reviews.map(function(r){
+      var who=r.authorUrl?'<a href="'+esc(r.authorUrl)+'" target="_blank" rel="noopener" style="color:#5B666B">'+esc(r.author)+'</a>':esc(r.author);
+      return '<figure class="review-card"><div class="review-stars" aria-label="'+(r.rating||0)+' out of 5 stars">'+stars(r.rating)+'</div>'+
+        (r.text?'<blockquote style="margin:0;font-size:18px;color:#1F2A30">"'+esc(r.text)+'"</blockquote>':'')+
+        '<figcaption style="color:#5B666B;font-size:15px">'+who+' · Google review'+(r.when?' · '+esc(r.when):'')+'</figcaption></figure>';
+    }).join('');
+    if(sum&&d.rating){var c=d.count||d.reviews.length;sum.innerHTML='<span class="review-stars" aria-hidden="true">'+stars(d.rating)+'</span> '+Number(d.rating).toFixed(1)+' on Google · '+c+' review'+(c===1?'':'s')+(d.mapsUrl?' · <a href="'+esc(d.mapsUrl)+'" target="_blank" rel="noopener">See all on Google</a>':'');}
+  }
+  fetch('/api/google-reviews').then(function(r){if(!r.ok) throw 0; return r.json();})
+    .catch(function(){return fetch('/reviews.json').then(function(r){return r.json();});})
+    .then(render).catch(function(){});
+})();
 </script>
 <script src="calculators.js"></script>
 </body>

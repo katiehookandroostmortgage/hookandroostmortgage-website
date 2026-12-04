@@ -1,0 +1,18 @@
+{
+ "source": "snapshot",
+ "note": "Fallback copy of Katie's Google reviews, used only until the live Google feed (/api/google-reviews) is switched on.",
+ "rating": 5,
+ "count": 1,
+ "mapsUrl": "https://www.google.com/maps/place/?q=place_id:ChIJcb_cteZxTycRAPm-ASw0pAA",
+ "reviews": [
+  {
+   "author": "Cliff Chatfield",
+   "authorUrl": "",
+   "rating": 5,
+   "text": "Very helpful and solutions focused!",
+   "when": "December 2026",
+   "published": "2026-12-03",
+   "url": ""
+  }
+ ]
+}
